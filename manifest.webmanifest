@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Digital Store",
-  "short_name": "Digital Store",
-  "description": "Gestión de vales y ventas — Pine Forest Digital Store Innovaciones",
+  "name": "Digital Store Prueba",
+  "short_name": "DS Prueba",
+  "description": "Gestión de vales y ventas — Pine Forest Digital Store Innovaciones (Entorno de Pruebas)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
