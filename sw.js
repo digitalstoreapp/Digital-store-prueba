@@ -1,7 +1,7 @@
 /* Digital Store — Service Worker
    Sube CACHE_VERSION cada vez que publiques cambios importantes (opcional,
    ya que la estrategia network-first hace que casi nunca haga falta). */
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE_NAME = `digital-store-prueba-${CACHE_VERSION}`;
 // Caché APARTE para las fotos de Cloudinary: no se borra al subir CACHE_VERSION,
 // así las fotos ya vistas siguen disponibles al instante (y sin conexión).
@@ -80,7 +80,8 @@ self.addEventListener('fetch', (event) => {
     req.mode === 'navigate' ||
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('/') ||
-    url.pathname.endsWith('manifest.webmanifest')
+    url.pathname.endsWith('manifest.webmanifest') ||
+    /\/tienda[.-]/.test(url.pathname)   // archivos de la tienda (tienda.js, tienda.css, tienda-hero.jpg): siempre la versión más reciente
   );
 
   if (isAppShell) {

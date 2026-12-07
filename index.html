@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Digital Store — Gestión de Ventas</title>
+<title>Digital Store</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -22,18 +22,67 @@
      árbol. IMPORTANTE: cambia "https://TU-USUARIO.github.io/TU-REPOSITORIO/" por la
      URL real y completa de tu sitio (los lectores de OG necesitan URL absoluta, no
      relativa, para poder mostrar la imagen). -->
-<meta property="og:title" content="Digital Store — Gestión de Ventas">
-<meta property="og:description" content="App de gestión de ventas de Digital Store.">
+<meta property="og:title" content="Digital Store">
+<meta property="og:description" content="Tienda de Digital Store: tecnología, hogar y más, con entrega en toda La Habana.">
 <meta property="og:image" content="https://digitalstoreapp.github.io/Digital-Store-Fase1/icons/og-image.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Digital Store — Gestión de Ventas">
+<meta name="twitter:title" content="Digital Store">
 <meta name="twitter:image" content="https://digitalstoreapp.github.io/Digital-Store-Fase1/icons/og-image.png">
 <meta name="theme-color" content="#1A4A2E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Digital Store">
+<!-- ===== APARTADO DE CLIENTES (tienda pública) — arranque =====
+     Decide, antes de pintar nada, si quien abre la app es un CLIENTE (ve la bienvenida de
+     la tienda) o un GESTOR (ve el login/app de siempre, sin cambios).
+     • TIENDA_ACTIVA = false  → la app queda exactamente como antes (interruptor de seguridad).
+     • Entran directo como gestor: app instalada, sesión guardada, "Recordarme" o enlace con #gestor.
+     • Para ver la tienda estando logueado (pruebas): abre la dirección con #tienda o ?tienda -->
+<script>
+(function(){
+  var TIENDA_ACTIVA = true;
+  var d = document.documentElement, cargado = false;
+  function cargarTienda(){
+    if(cargado) return; cargado = true;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'tienda.css'; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = 'tienda.js'; s.defer = true; document.head.appendChild(s);
+  }
+  var standalone = false, sesion = false, recordar = false;
+  try{ standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }catch(e){}
+  try{ sesion = !!(localStorage.getItem('ds_user') || sessionStorage.getItem('ds_user')); recordar = !!localStorage.getItem('ds_remember'); }catch(e){}
+  var url = location.hash + '&' + location.search;
+  var quiereGestor = /(^|[#?&])gestor(\b|=|&|$)/.test(url);
+  var quiereTienda = /(^|[#?&])tienda(\b|=|&|$)/.test(url);
+  if(TIENDA_ACTIVA) d.classList.add('tienda-on');
+  if(standalone) d.classList.add('es-standalone');
+  var mostrarTienda = TIENDA_ACTIVA && (quiereTienda || (!standalone && !sesion && !recordar && !quiereGestor));
+  if(mostrarTienda){ d.classList.add('modo-tienda'); cargarTienda(); }
+  // Lo usa el enlace "← Volver a la tienda" del login.
+  window.dsOpenTienda = function(){
+    d.classList.add('modo-tienda'); cargarTienda();
+    try{ history.replaceState(null, '', location.pathname + location.search + '#tienda'); }catch(e){}
+    window.scrollTo(0, 0);
+  };
+  // Si cambia el #hash con la página ya abierta (por ejemplo al pegar un enlace con #gestor o #tienda).
+  window.addEventListener('hashchange', function(){
+    var h = location.hash;
+    if(TIENDA_ACTIVA && /(^|[#?&])tienda(\b|=|&|$)/.test(h)){ d.classList.add('modo-tienda'); cargarTienda(); }
+    else if(/(^|[#?&])gestor(\b|=|&|$)/.test(h)){ d.classList.remove('modo-tienda'); }
+  });
+})();
+</script>
+<style>
+/* Mientras se muestra la tienda se oculta TODO lo del gestor (login, app, avisos de instalar/actualizar). */
+html.modo-tienda #loginScreen, html.modo-tienda #app, html.modo-tienda #pwaBanner,
+html.modo-tienda #updateBanner, html.modo-tienda #updateLaterWarning, html.modo-tienda #maintenanceOverlay{display:none !important;}
+html.modo-tienda body{background:#08130D;}
+#tienda{display:none;}
+html.modo-tienda #tienda{display:block;}
+.back-to-store{display:none;text-align:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--muted);}
+html.tienda-on:not(.es-standalone) .back-to-store{display:block;}
+</style>
 <style>
 :root{
   --green:#1A4A2E; --green-dim:#276B43; --blue:#2E6EB5; --red:#C93C3C; --gold:#E8B825;
@@ -919,6 +968,9 @@ body.halloween .brand .name small::after{content:" 🎃";}
 </head>
 <body>
 
+<!-- APARTADO DE CLIENTES: la tienda se pinta aquí (tienda/tienda.js) -->
+<div id="tienda"></div>
+
 <!-- Update Banner: nueva versión de la app disponible -->
 <div id="updateBanner" class="hidden">
   <div class="upd-top">
@@ -1117,6 +1169,7 @@ body.halloween .brand .name small::after{content:" 🎃";}
     <button type="button" class="hidden" id="loginTechToggle" style="background:none;border:none;padding:0;font-size:10.5px;color:var(--muted);text-decoration:underline;margin-bottom:10px;display:block;" onclick="toggleLoginTechDetail()">Ver detalle técnico</button>
     <button class="btn-primary" id="loginBtn" onclick="doLogin()" style="margin-top:6px;">Entrar</button>
     <a class="forgot-link" href="https://wa.me/5354410879?text=Hola%20he%20olvidado%20mi%20contrase%C3%B1a%20recu%C3%A9rdamela" target="_blank" rel="noopener">¿Has olvidado tu contraseña?</a>
+    <a class="back-to-store" href="#tienda" onclick="dsOpenTienda();return false;">← Volver a la tienda</a>
 
   </div>
 </div>
